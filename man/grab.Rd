@@ -4,7 +4,14 @@
 \alias{grab}
 \title{grab \code{tibble}'s by name from a \code{aniMotum} model object}
 \usage{
-grab(x, what = "fitted", as_sf = FALSE, normalise = FALSE, group = FALSE)
+grab(
+  x,
+  what = "fitted",
+  as_sf = FALSE,
+  normalise = FALSE,
+  group = FALSE,
+  units = c("input", "km")
+)
 }
 \arguments{
 \item{x}{a \code{aniMotum} \code{ssm_df} or \code{mpm_df} model object}
@@ -25,6 +32,16 @@ fits made before aniMotum 1.3-1).}
 \item{group}{logical; should \code{g} be normalised among individuals as a group,
 a 'relative g', or to individuals separately to highlight regions of lowest
 and highest move persistence along single tracks (default = FALSE).}
+
+\item{units}{units of the projected output, for \code{ssm_df} fits: \code{"input"}
+(default) or \code{"km"}. The SSMs are always fitted in km. With \code{"input"},
+a fit to projected data supplied in m (an \code{sf} object with a projected
+\code{crs} in m, or \verb{x,y} coordinates, which are taken to be Mercator in m) is
+returned in the \code{crs} of those data, so \code{x}, \code{y} and the geometry are in
+m, as are \code{x.se}, \code{y.se}, and the velocities and speeds (\code{u}, \code{v}, \code{u.se},
+\code{v.se}, \code{s}, \code{s.se}) per hour. Otherwise, and with \code{"km"}, the output is in
+km. Ignored for \code{mpm_df} objects, and for fits made before aniMotum
+recorded the input projection.}
 }
 \value{
 a \code{tibble} with all individual \code{tibble}'s appended

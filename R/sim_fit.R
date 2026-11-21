@@ -120,7 +120,7 @@ sim_fit <-
   ## Simulated x, y are returned in the single projection grab() uses for
   ## these fits (as_sf = TRUE), so that tracks of several individuals share
   ## one coordinate system.
-  prj.out <- grab(x, what, as_sf = TRUE) |>
+  prj.out <- grab(x, what, as_sf = TRUE, units = "km") |>
     st_crs()
   prj.grad <- if(!is.null(grad)) st_crs(terra::crs(grad)) else NULL
 
@@ -199,10 +199,10 @@ sim_fit <-
     ## extract locations
     switch(what,
            fitted = {
-             loc <- grab(x[k,], "fitted", as_sf = FALSE)
+             loc <- grab(x[k,], "fitted", as_sf = FALSE, units = "km")
            },
            predicted = {
-             loc <- grab(x[k,], "predicted", as_sf = FALSE)
+             loc <- grab(x[k,], "predicted", as_sf = FALSE, units = "km")
            })
     
     N <- nrow(loc)
@@ -348,7 +348,7 @@ sim_fit <-
     tmp <- as_tibble(tmp)
 
     if (!sim_only) {
-      loc <- grab(x[k, ], what = what, as_sf = FALSE)
+      loc <- grab(x[k, ], what = what, as_sf = FALSE, units = "km")
       loc$rep <- 0
       loc <- loc[, c("rep", "date", "x", "y")]
       tmp <- rbind(loc, tmp)

@@ -97,14 +97,14 @@ fmap <- function(x,
               "number of rows in ssm object do not match the number of rows in mpm object, try modifying the `what` argument"
             )
         } else if (is.null(y)) {
-          sf_locs <- grab(x, what = what, as_sf = TRUE)
+          sf_locs <- grab(x, what = what, as_sf = TRUE, units = "km")
           if (!is.null(last_loc)) {
             sf_locs_last <- sf_locs %>%
               group_by(id) %>%
               filter(date == max(date))
           }
           if (conf)
-            locs <- grab(x, what = what, as_sf = FALSE)
+            locs <- grab(x, what = what, as_sf = FALSE, units = "km")
         } else if (!is.null(y) & "g" %in% names(x)) {
           stop("I'm not sure which move persistence estimates you want to use")
         }
@@ -155,7 +155,7 @@ fmap <- function(x,
     }
     
     if (obs) {
-      sf_data <- st_transform(grab(x, "data", as_sf = TRUE), crs = crs)
+      sf_data <- st_transform(grab(x, "data", as_sf = TRUE, units = "km"), crs = crs)
       bounds <- st_bbox(sf_data)
     } else {
       bounds <- st_bbox(sf_locs)

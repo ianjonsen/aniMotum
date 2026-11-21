@@ -121,7 +121,7 @@ mpm_plot_data <- function(x, y = NULL) {
   if (!inherits(x, c("mpm_df", "fG_mpm")))
     stop("x must be a fit_mpm() object", call. = FALSE)
   if (is.null(y)) {
-    d <- as.data.frame(grab(x, "fitted"))
+    d <- as.data.frame(grab(x, "fitted", units = "km"))
     ## earlier layout: g and g.se, with g.se on the logit scale
     if (!"logit_g" %in% names(d)) {
       d$logit_g <- qlogis(pmin(pmax(d$g, 0.001), 0.999))
@@ -132,11 +132,11 @@ mpm_plot_data <- function(x, y = NULL) {
   if (!inherits(y, "ssm_df"))
     stop("y must be the ssm fit (class `ssm_df`) that x was fitted to", call. = FALSE)
   ## x may have been fitted to the predicted or the fitted locations
-  nx <- nrow(grab(x, "fitted"))
-  np <- tryCatch(nrow(grab(y, "predicted")), error = function(e) NA)
+  nx <- nrow(grab(x, "fitted", units = "km"))
+  np <- tryCatch(nrow(grab(y, "predicted", units = "km")), error = function(e) NA)
   what.ssm <- if (isTRUE(np == nx)) {
     "predicted"
-  } else if (nrow(grab(y, "fitted")) == nx) {
+  } else if (nrow(grab(y, "fitted", units = "km")) == nx) {
     "fitted"
   } else {
     stop("x and y have unequal numbers of estimated values", call. = FALSE)

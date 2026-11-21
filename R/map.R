@@ -128,7 +128,7 @@ map <- function(x,
   } else if (all(what == "rerouted", !"rerouted" %in% names(x$ssm[[1]]))){
     stop("what = 'rerouted' can not be used as model fits do not have rerouted paths")
   } else {
-    loc_sf <- grab(x, what = what, as_sf = TRUE, normalise = normalise, group = group)
+    loc_sf <- grab(x, what = what, as_sf = TRUE, normalise = normalise, group = group, units = "km")
   }
   
   ## handle mpm fits if present
@@ -195,7 +195,7 @@ map <- function(x,
   
   ## get observations & set map extents
   if (aes$obs) {
-    obs_sf <- st_transform(grab(x, "data", as_sf = TRUE), crs = crs)
+    obs_sf <- st_transform(grab(x, "data", as_sf = TRUE, units = "km"), crs = crs)
     extents <- st_bbox(obs_sf)
   } else {
     obs_sf <- NULL
@@ -269,7 +269,7 @@ map <- function(x,
 ##  map(). Mercator (km), centred on 180 degrees if a track crosses it, as
 ##  for SSM fits
 mpm_map_locations <- function(x, normalise, group) {
-  d <- grab(x, "fitted", normalise = normalise, group = group)
+  d <- grab(x, "fitted", normalise = normalise, group = group, units = "km")
   if (all(is.na(d$lon)))
     stop("no longitude and latitude to map: the move persistence model was fitted to projected coordinates",
          call. = FALSE)

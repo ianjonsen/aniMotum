@@ -202,7 +202,8 @@ Multiple location data types can be combined in a single data frame
 
 When data are provided as an \code{sf-tibble}, the user-specified projection is
 respected, although projected units are always transformed to km to improve
-SSM convergence efficiency. Otherwise, longlat data are re-projected
+SSM convergence efficiency. Projected data supplied in m are returned in m
+by \link{grab} (see its \code{units} argument). Otherwise, longlat data are re-projected
 internally to a global Mercator grid and provided as the default output.
 A simple \code{tibble}, without a geom, of \verb{lon,lat} and \verb{x,y} location estimates
 can be obtained by using \link{grab} with the argument \code{as_sf = FALSE}.

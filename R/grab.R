@@ -19,6 +19,15 @@
 ##' @param group logical; should `g` be normalised among individuals as a group, 
 ##' a 'relative g', or to individuals separately to highlight regions of lowest 
 ##' and highest move persistence along single tracks (default = FALSE).
+##' @param units units of the projected output, for `ssm_df` fits: `"input"`
+##' (default) or `"km"`. The SSMs are always fitted in km. With `"input"`,
+##' a fit to projected data supplied in m (an `sf` object with a projected
+##' `crs` in m, or `x,y` coordinates, which are taken to be Mercator in m) is
+##' returned in the `crs` of those data, so `x`, `y` and the geometry are in
+##' m, as are `x.se`, `y.se`, and the velocities and speeds (`u`, `v`, `u.se`,
+##' `v.se`, `s`, `s.se`) per hour. Otherwise, and with `"km"`, the output is in
+##' km. Ignored for `mpm_df` objects, and for fits made before aniMotum
+##' recorded the input projection.
 ##'
 ##' @details if multiple `ssm_df` model objects are present in `x`, `as_sf = TRUE`,
 ##' and at least 1 estimated track has a coordinate reference system (`crs`) with
@@ -41,9 +50,11 @@
 ##' @export
 ##' @md
 
-grab <- function(x, what = "fitted", as_sf = FALSE, normalise = FALSE, group = FALSE) {
+grab <- function(x, what = "fitted", as_sf = FALSE, normalise = FALSE, group = FALSE,
+                 units = c("input", "km")) {
 
   what <- match.arg(what, choices = c("fitted","predicted","rerouted","data"))
+  units <- match.arg(units)
 
   if(!any(inherits(x, "ssm_df"), inherits(x, "mpm_df"), inherits(x, "fG_ssm"), inherits(x, "fG_mpm"))) 
     stop("a aniMotum ssm or mpm model object must be supplied")
@@ -348,6 +359,9 @@ grab <- function(x, what = "fitted", as_sf = FALSE, normalise = FALSE, group = F
              }
             }
            
+           ## back to the units of projected input data supplied in m
+           if (units == "input") out <- grab_input_units(out, x)
+
            if(!inherits(out, "sf")) out <- as_tibble(out)
            else {
              ## coerce from tibble to data.frame so row.names can be set to 1:nrow(out)
@@ -416,3 +430,24 @@ grab <- function(x, what = "fitted", as_sf = FALSE, normalise = FALSE, group = F
 ## move persistence columns of an mp or jmp fit: g and g.se from aniMotum
 ##  1.3-1 on; logit_g, logit_g.se and g in fits made earlier
 g_columns <- function(x) intersect(c("logit_g", "logit_g.se", "g", "g.se"), names(x))
+
+## Output of grab() for an ssm_df, in the projection of the input data when
+##  those were projected data supplied in m. fit_ssm() records that projection
+##  as input.crs on each fit; the SSMs are fitted in the same projection with
+##  its units changed to km, so x, y, the geometry, the location standard
+##  errors and the velocities and speeds are all scaled from km to m.
+grab_input_units <- function(out, x) {
+  crs.in <- x$ssm[[1]]$input.crs
+  if (is.null(crs.in) || nrow(out) == 0) return(out)
+  if (inherits(out, "sf")) {
+    out <- st_transform(out, crs.in)
+  }
+  if (all(c("x", "y") %in% names(out))) {
+    out$x <- out$x * 1000
+    out$y <- out$y * 1000
+  }
+  for (v in intersect(c("x.se", "y.se", "u", "v", "u.se", "v.se", "s", "s.se"), names(out))) {
+    out[[v]] <- out[[v]] * 1000
+  }
+  out
+}

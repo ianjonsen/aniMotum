@@ -131,7 +131,8 @@
 ##' 
 ##' When data are provided as an `sf-tibble`, the user-specified projection is 
 ##' respected, although projected units are always transformed to km to improve 
-##' SSM convergence efficiency. Otherwise, longlat data are re-projected 
+##' SSM convergence efficiency. Projected data supplied in m are returned in m
+##' by [grab] (see its `units` argument). Otherwise, longlat data are re-projected 
 ##' internally to a global Mercator grid and provided as the default output. 
 ##' A simple `tibble`, without a geom, of `lon,lat` and `x,y` location estimates
 ##'  can be obtained by using [grab] with the argument `as_sf = FALSE`.
@@ -272,6 +273,12 @@ fit_ssm <- function(x,
   
   ## ensure data is in expected format
   if(!inherits(x, "fG_format")) x <- format_data(x, ...) 
+
+  ## The SSMs are fitted in km. Projected data supplied in m - an sf object
+  ## with a projected crs in m, or x,y coordinates, which are taken to be
+  ## Mercator in m - are recorded with their crs, so grab() can return the
+  ## estimates in that crs, in m.
+  input.crs <- input_crs_m(x)
   
   ## -- projection -------------------------------------------------------------
   ## aniMotum chooses a projection for itself ONLY when the data arrive
@@ -387,6 +394,7 @@ fit_ssm <- function(x,
       
     }
     
+    fit <- lapply(fit, function(f) { f$input.crs <- input.crs; f })
     fit <- tibble(id = names(fit), ssm = fit)
 
     ## Kinéis tracks whose standard errors were not inflated (mixed observation
@@ -435,4 +443,23 @@ fit_ssm <- function(x,
     class(fit) <- append("jssm_df", class(fit))
 
   return(fit)
+}
+
+## crs of projected input data in m, or NULL: an sf object with a projected
+##  crs in m, or (not sf) x,y coordinates, which pf_sf_project() takes to be
+##  Mercator in m
+input_crs_m <- function(x) {
+  if (inherits(x, "sf")) {
+    crs <- sf::st_crs(x)
+    if (is.na(crs) || isTRUE(sf::st_is_longlat(x))) return(NULL)
+    u <- crs$units_gdal
+    p4 <- crs$proj4string
+    m <- isTRUE(u %in% c("metre", "meter", "Meter", "m")) ||
+      isTRUE(grepl("+units=m( |$)", p4))
+    if (m) crs else NULL
+  } else if (!"lon" %in% names(x) && all(c("x", "y") %in% names(x))) {
+    sf::st_crs("+proj=merc +units=m +datum=WGS84 +no_defs")
+  } else {
+    NULL
+  }
 }

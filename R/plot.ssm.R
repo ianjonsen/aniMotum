@@ -96,23 +96,23 @@ plot.ssm_df <-
       
       switch(what,
              fitted = {
-               ssm <- grab(x, "fitted", as_sf = FALSE, normalise = FALSE)
+               ssm <- grab(x, "fitted", as_sf = FALSE, normalise = FALSE, units = "km")
              },
              predicted = {
                if (any(sapply(x$ssm, function(.)
                  is.na(.$ts)))) {
-                 ssm <- grab(x, "fitted", as_sf = FALSE, normalise = FALSE)
+                 ssm <- grab(x, "fitted", as_sf = FALSE, normalise = FALSE, units = "km")
                  warning(
                    "there are no predicted locations because you used time.step = NA when calling `fit_ssm`, plotting fitted locations instead",
                    call. = FALSE
                  )
                } else {
-                 ssm <- grab(x, "predicted", as_sf = FALSE, normalise = FALSE)
+                 ssm <- grab(x, "predicted", as_sf = FALSE, normalise = FALSE, units = "km")
                }
              },
              rerouted = {
                if (any(sapply(x$ssm, function(.) "rerouted" %in% names(.)))) {
-                 ssm <- grab(x, "rerouted", as_sf = FALSE, normalise = FALSE)
+                 ssm <- grab(x, "rerouted", as_sf = FALSE, normalise = FALSE, units = "km")
                } else {
                  stop(
                    "there are no rerouted locations present",
@@ -123,14 +123,14 @@ plot.ssm_df <-
              
       
       if (outlier) {
-        d <- grab(x, "data", as_sf = FALSE)
+        d <- grab(x, "data", as_sf = FALSE, units = "km")
         d$lc <- with(d, factor(
           lc,
           levels = c("3", "2", "1", "0", "A", "B", "Z"),
           ordered = TRUE
         ))
       } else {
-        d <- grab(x, "data", as_sf = FALSE)
+        d <- grab(x, "data", as_sf = FALSE, units = "km")
         d$lc <- with(d, factor(
             lc,
             levels = c("3", "2", "1", "0", "A", "B", "Z"),

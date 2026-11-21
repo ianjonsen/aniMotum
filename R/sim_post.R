@@ -163,14 +163,14 @@ sim_post <- function(x,
     
    
     if (!sim_only) {
-      loc <- grab(x[k, ], what = what, as_sf = FALSE)
+      loc <- grab(x[k, ], what = what, as_sf = FALSE, units = "km")
       loc$rep <- 0
       loc <- loc[, c("rep", "date", "x", "y")]
       tmp$date <- rep(loc$date, reps)
       tmp <- tmp[, c("rep", "date", "x", "y")]
       tmp <- rbind(loc, tmp)
     } else {
-      date <- grab(x[k, ], what = what)$date
+      date <- grab(x[k, ], what = what, units = "km")$date
       tmp$date <- rep(date, reps)
     }
     

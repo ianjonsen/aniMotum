@@ -169,8 +169,8 @@ kineis_inflation <- function(argos,
   if (nrow(fit) == 0) stop("no SSM fits converged")
 
   ## GPS locations in the projection used for the fit (km)
-  pred <- grab(fit, "predicted", as_sf = FALSE)
-  crs <- st_crs(grab(fit, "predicted", as_sf = TRUE))
+  pred <- grab(fit, "predicted", as_sf = FALSE, units = "km")
+  crs <- st_crs(grab(fit, "predicted", as_sf = TRUE, units = "km"))
   gps.xy <- st_coordinates(st_transform(st_as_sf(gps, coords = c("lon", "lat"), crs = 4326), crs))
   gps$x.gps <- gps.xy[, 1]
   gps$y.gps <- gps.xy[, 2]

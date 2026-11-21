@@ -408,7 +408,7 @@ mpm_locations <- function(x, what, coords, reps, time.step, max_gap, kineis, crs
     message("location errors are not used without `reps`: the locations are fitted as data. ",
             "Give `reps` and `time.step` to fit by multiple imputation from the errors")
   if (inherits(x, "ssm_df")) {
-    g <- grab(x, what = what, as_sf = FALSE)
+    g <- grab(x, what = what, as_sf = FALSE, units = "km")
     what <- c("fitted", "predicted", "rerouted")[pmatch(what, c("fitted", "predicted", "rerouted"))]
     ## projected in crs, chosen from all the locations if not given, as for
     ##  imputed tracks

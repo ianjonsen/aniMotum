@@ -70,7 +70,7 @@ test_that("sim_fit respects a user-supplied projection", {
     fit_ssm(el, model = "crw", time.step = 24, control = ssm_control(verbose = 0))))
   set.seed(1)
   s <- sim_fit(f, what = "predicted", reps = 2)
-  p <- grab(f, "predicted")
+  p <- grab(f, "predicted", units = "km")
   z <- s$sims[[1]]
   ## rep 0 is the predicted track, in the fit's own coordinates
   expect_equal(z$x[z$rep == 0], p$x)

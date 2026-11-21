@@ -131,7 +131,7 @@ route_path <-
       
       if (inherits(x, "ssm_df")) {
         # unnest aniMotum ssm object
-        df_sf <- x %>% grab(what, as_sf = TRUE)
+        df_sf <- x %>% grab(what, as_sf = TRUE, units = "km")
         
         # this should be trimmed to reduce computation time
         # base the trimming on the trs data
@@ -313,7 +313,7 @@ route_path <-
           x$ssm <- lapply(1:nrow(x), function(i) {
             if(!is.null(df_rrt$pts_rrt[[i]])) {
               if("g" %in% names(x$ssm[[i]]$predicted)) {
-                x$ssm[[i]]$rerouted <- left_join(df_rrt$pts_rrt[[i]], grab(x[i,], what=what) %>%
+                x$ssm[[i]]$rerouted <- left_join(df_rrt$pts_rrt[[i]], grab(x[i,], what=what, units = "km") %>%
                                                    select(date, any_of(c("logit_g", "logit_g.se", "g", "g.se"))),
                                                  by = "date") %>%
                   select(id, date, x.se, y.se, on_land, any_of(c("logit_g", "logit_g.se", "g", "g.se")), geometry)
@@ -332,7 +332,7 @@ route_path <-
           
           out <-  lapply(1:nrow(df_rrt), function(i) {
             if("g" %in% names(x$ssm[[i]]$predicted)) {
-              left_join(df_rrt$pts_rrt[[i]], grab(x, what=what) %>%
+              left_join(df_rrt$pts_rrt[[i]], grab(x, what=what, units = "km") %>%
                           select(date, any_of(c("logit_g", "logit_g.se", "g", "g.se"))),
                         by = "date") %>%
                 select(id, date, x.se, y.se, on_land, any_of(c("logit_g", "logit_g.se", "g", "g.se")), geometry) %>%
