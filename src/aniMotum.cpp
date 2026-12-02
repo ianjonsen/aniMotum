@@ -1,4 +1,4 @@
-#define TMB_LIB_INIT R_init_foieGras
+#define TMB_LIB_INIT R_init_aniMotum
 #include <TMB.hpp>
 #include "TMB/sub/move_persistence.hpp"
 #include "TMB/sub/rw.hpp"
@@ -28,7 +28,7 @@ Type objective_function<Type>::operator() ()
   } else if (model_name == "mrm") {
     return mrm(this);
   } else {
-    error ("Unknown model_name");
+    error("Unknown model_name");
   }
   return 0;
 }
